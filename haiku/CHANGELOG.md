@@ -15,6 +15,14 @@ never published.
   hang the system. The fault is in the driver, not in EFL. This is why OpenGL is
   off there by default.
 
+## Revision 12 (2026-12-04)
+
+Tag `haiku-1.28.99-12`, source `4a98f98018` (as revision 11).
+
+* the package asks for Haiku hrev60072 or newer instead of hrev60200, so it
+  installs on RenkuOS too. `efl` is revision 11 repackaged; `efl_devel` stays at
+  revision 11. After a build, `fix-hpkg.sh` sets this requirement.
+
 ## Revision 11 (2026-10-03)
 
 Tag `haiku-1.28.99-11`, source `4a98f98018`.

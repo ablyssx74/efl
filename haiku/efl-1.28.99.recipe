@@ -11,7 +11,7 @@ LICENSE="BSD (2-clause)
 	GNU LGPL v2.1
 	GNU GPL v2
 	Zlib"
-REVISION="11"
+REVISION="12"
 SOURCE_URI="git+https://github.com/ablyssx74/efl.git#4a98f98018624f8ac23ca3fb78182d663bf5417d"
 SOURCE_DIR="efl"
 
@@ -92,6 +92,9 @@ PROVIDES="
 	cmd:exactness_record
 	cmd:vieet
 	"
+# HaikuPorter replaces the version of "haiku" below with that of the system the
+# package is built on. For RenkuOS, whose base is older, run fix-hpkg.sh (beside
+# this recipe) on the built packages.
 REQUIRES="
 	haiku
 	lib:libcrypto
