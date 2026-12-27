@@ -15,6 +15,15 @@ never published.
   hang the system. The fault is in the driver, not in EFL. This is why OpenGL is
   off there by default.
 
+## Revision 13 (2026-12-27)
+
+Tag `haiku-1.28.99-13`, source `8a67bbac`.
+[Changes since revision 12](https://github.com/ablyssx74/efl/compare/haiku-1.28.99-12...haiku-1.28.99-13)
+
+* windows can be see-through on RenkuOS, where the desktop is composited.
+  Terminology uses this for its Translucent setting. `efl` is revision 12 with
+  the Haiku window module replaced; `efl_devel` stays at revision 11.
+
 ## Revision 12 (2026-12-04)
 
 Tag `haiku-1.28.99-12`, source `4a98f98018` (as revision 11).
