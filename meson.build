@@ -50,6 +50,11 @@ sys_windows = windows.contains(host_machine.system())
 sys_osx = osx.contains(host_machine.system())
 sys_sun = sun.contains(host_machine.system())
 sys_haiku = haiku.contains(host_machine.system())
+# Vitruvian (V\OS) is a Linux system with Haiku's kits: the Haiku window engine and sound output are built there too
+sys_vos = sys_linux and dependency('vos', required: false).found()
+if sys_vos
+  add_project_arguments('-D__VOS__=1', language: ['c', 'cpp'])
+endif
 
 module_files = []
 evas_loader_map = []

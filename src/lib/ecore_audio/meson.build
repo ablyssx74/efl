@@ -93,7 +93,7 @@ if get_option('pulseaudio')
   config_h.set('HAVE_PULSE', '1')
 endif
 
-if sys_haiku
+if sys_haiku or sys_vos
   ecore_audio_ext_deps += [cc.find_library('be'), cc.find_library('media')]
   ecore_audio_src += files([
     'ecore_audio_obj_out_haiku.c',
@@ -102,7 +102,7 @@ if sys_haiku
   config_h.set('HAVE_HAIKU_AUDIO', '1')
 endif
 
-if get_option('sdl') and not sys_haiku
+if get_option('sdl') and not sys_haiku and not sys_vos
   ecore_audio_ext_deps += dependency('sdl2')
   ecore_audio_src += files('ecore_audio_obj_out_sdl.c')
   config_h.set('HAVE_SDL_AUDIO', '1')

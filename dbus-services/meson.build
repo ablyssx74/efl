@@ -13,7 +13,7 @@ org_enlightenment_ethumb_service_config.set('systemd_dbus_prefix',
 
 # On Haiku dbus lives in its own read-only package directory, so install the
 # service file under our own prefix instead.
-if sys_haiku
+if sys_haiku or sys_vos
   dbus_services_dir = join_paths(dir_data, 'dbus-1', 'services')
 else
   dbus_services_dir = dep.get_variable(pkgconfig : 'session_bus_services_dir')

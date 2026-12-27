@@ -7,7 +7,7 @@ engines = [
 ['x', ['x11']],
 ]
 
-if sys_haiku
+if sys_haiku or sys_vos
   engines += [['haiku', []]]
 endif
 

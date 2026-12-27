@@ -1006,7 +1006,7 @@ if get_option('sdl')
   config_h.set('HAVE_ELEMENTARY_SDL', '1')
 endif
 
-if sys_haiku
+if sys_haiku or sys_vos
   config_h.set('HAVE_ELEMENTARY_HAIKU', '1')
 endif
 
