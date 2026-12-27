@@ -20,6 +20,7 @@
 #include <image.h>
 
 #include <ctype.h>
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,6 +55,9 @@ struct _Haiku_Window
    BRect saved_zoom_frame;
    window_look saved_look;
    window_feel saved_feel;
+
+   /* frames have an alpha channel and what is behind shows */
+   bool see_through;
 };
 
 /* ------------------------------------------------------------------ */
@@ -927,23 +931,93 @@ haiku_window_screen_size_get(Haiku_Window *win, int *w, int *h)
    if (h) *h = (int)frame.Height() + 1;
 }
 
+extern "C" int
+haiku_window_composited(void)
+{
+   static int composited = -1;
+
+   if (composited >= 0) return composited;
+   composited = 0;
+   /* the compositor's own answer: whether it is the running app_server */
+   void *shim = dlopen("/usr/lib/vos-composite/vos_composite_shim.so",
+                       RTLD_NOW | RTLD_LOCAL);
+   if (shim)
+     {
+        bool (*is_composited)(void) =
+          (bool (*)(void))dlsym(shim, "is_composited_desktop");
+        composited = is_composited && is_composited();
+     }
+   return composited;
+}
+
+extern "C" void
+haiku_window_see_through_set(Haiku_Window *win, int on)
+{
+   /* the compositor's flag for a window with pixels of its own */
+   const uint32 see_through_flag = 0x80000000;
+
+   win->see_through = on;
+   if (win->window->LockLooper())
+     {
+        uint32 flags = win->window->Flags();
+        win->window->SetFlags(on ? (flags | see_through_flag)
+                                 : (flags & ~see_through_flag));
+        win->window->UnlockLooper();
+     }
+}
+
+/* evas renders premultiplied colours, app_server blends straight ones */
+static void
+_row_unpremultiply(uint32 *dst, const uint32 *src, int w)
+{
+   for (int x = 0; x < w; x++)
+     {
+        uint32 p = src[x];
+        uint32 a = p >> 24;
+
+        if ((a == 0) || (a == 255))
+          {
+             dst[x] = p;
+             continue;
+          }
+        uint32 scale = (255u << 16) / a;
+        uint32 r = (((p >> 16) & 0xff) * scale + 0x8000) >> 16;
+        uint32 g = (((p >> 8) & 0xff) * scale + 0x8000) >> 16;
+        uint32 b = ((p & 0xff) * scale + 0x8000) >> 16;
+
+        if (r > 255) r = 255;
+        if (g > 255) g = 255;
+        if (b > 255) b = 255;
+        dst[x] = (a << 24) | (r << 16) | (g << 8) | b;
+     }
+}
+
 extern "C" void
 haiku_window_present(Haiku_Window *win, const void *pixels, int w, int h, int pitch)
 {
+   const color_space space = win->see_through ? B_RGBA32 : B_RGB32;
+
    acquire_sem(win->bitmap_lock);
    if (!win->bitmap ||
+       (win->bitmap->ColorSpace() != space) ||
        ((int)win->bitmap->Bounds().Width() + 1 != w) ||
        ((int)win->bitmap->Bounds().Height() + 1 != h))
      {
         delete win->bitmap;
-        win->bitmap = new BBitmap(BRect(0, 0, w - 1, h - 1), B_RGB32);
+        win->bitmap = new BBitmap(BRect(0, 0, w - 1, h - 1), space);
      }
    const uint8 *src = (const uint8 *)pixels;
    uint8 *dst = (uint8 *)win->bitmap->Bits();
    int dst_pitch = win->bitmap->BytesPerRow();
    int row_bytes = w * 4;
    for (int y = 0; y < h; y++)
-     memcpy(dst + y * dst_pitch, src + y * pitch, row_bytes);
+     {
+        if (space == B_RGBA32)
+          _row_unpremultiply((uint32 *)(dst + y * dst_pitch),
+                             (const uint32 *)(src + y * pitch), w);
+        else
+          memcpy(dst + y * dst_pitch, src + y * pitch, row_bytes);
+     }
    release_sem(win->bitmap_lock);
 
    if (win->window->LockLooper())
