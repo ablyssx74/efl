@@ -2,16 +2,17 @@
 # Builds efl-vitruvian_<version>_amd64.deb from what vitruvian/build.sh installed into DESTDIR.
 #   vitruvian/package.sh DESTDIR [OUTDIR]
 set -e
-ver=1.28.99-4
+ver=1.28.99-5
 P=usr/lib/efl-vitruvian
 out=${2:-.}
 root=$(mktemp -d); chmod 755 "$root"
 mkdir -p "$root/DEBIAN" "$root/$P" "$root/usr/share/doc/efl-vitruvian"
 cp -a "$1/$P"/lib "$1/$P"/share "$1/$P"/bin "$root/$P"/
 [ ! -d "$1/$P/etc" ] || cp -a "$1/$P/etc" "$root/$P"/
-# the settings program is found by name (Terminology's "Launch elementary_config" button looks in PATH)
+# the settings program is found by name (Terminology's "Launch elementary_config" button looks in PATH), and the
+# widget showcase can be started by name in Terminal
 mkdir -p "$root/system/bin"
-ln -s "/$P/bin/elementary_config" "$root/system/bin/elementary_config"
+for p in elementary_config elementary_test; do ln -s "/$P/bin/$p" "$root/system/bin/$p"; done
 # development files are left out
 rm -rf "$root/$P/lib/pkgconfig" "$root/$P/lib/cmake" "$root/$P/share/eolian" "$root/$P/share/gdb"
 find "$root/$P" -type f | while read -r f; do strip --strip-unneeded "$f" 2>/dev/null || true; done
