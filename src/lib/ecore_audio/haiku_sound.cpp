@@ -1,5 +1,8 @@
 #include "haiku_sound.h"
 
+/* first: V\OS's MediaDefs.h picks B_MEDIA_HOST_ENDIAN without including this,
+ * and takes the host for big endian when nothing else has */
+#include <ByteOrder.h>
 #include <SoundPlayer.h>
 #include <atomic>
 #include <string.h>
