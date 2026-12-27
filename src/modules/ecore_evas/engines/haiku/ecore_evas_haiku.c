@@ -114,7 +114,8 @@ _ecore_evas_haiku_buffer_reset(Ecore_Evas *ee, int w, int h)
    hd->w = w;
    hd->h = h;
 
-   einfo->info.depth_type = EVAS_ENGINE_BUFFER_DEPTH_RGB32;
+   einfo->info.depth_type = ee->alpha ?
+     EVAS_ENGINE_BUFFER_DEPTH_ARGB32 : EVAS_ENGINE_BUFFER_DEPTH_RGB32;
    einfo->info.switch_data = ee;
    einfo->info.dest_buffer = hd->pixels;
    einfo->info.dest_buffer_row_bytes = hd->pitch;
@@ -813,6 +814,20 @@ _ecore_evas_haiku_object_cursor_unset(Ecore_Evas *ee)
    haiku_window_cursor_visible_set(((Ecore_Evas_Haiku_Data *)(ee + 1))->win, 1);
 }
 
+/* see-through content, where the desktop can show it */
+static void
+_ecore_evas_haiku_alpha_set(Ecore_Evas *ee, int alpha)
+{
+   Ecore_Evas_Haiku_Data *hd = (Ecore_Evas_Haiku_Data *)(ee + 1);
+   Eina_Bool on = alpha && haiku_window_composited();
+
+   if ((!!ee->alpha) == on) return;
+   ee->alpha = on;
+   haiku_window_see_through_set(hd->win, on);
+   if (!_ecore_evas_haiku_buffer_reset(ee, ee->w, ee->h)) return;
+   evas_damage_rectangle_add(ee->evas, 0, 0, ee->w, ee->h);
+}
+
 static void
 _ecore_evas_haiku_screen_geometry_get(const Ecore_Evas *ee, int *x, int *y, int *w, int *h)
 {
@@ -843,6 +858,7 @@ static Ecore_Evas_Engine_Func _ecore_haiku_engine_func =
    .fn_maximized_set = _ecore_evas_haiku_maximized_set,
    .fn_iconified_set = _ecore_evas_haiku_iconified_set,
    .fn_borderless_set = _ecore_evas_haiku_borderless_set,
+   .fn_alpha_set = _ecore_evas_haiku_alpha_set,
    .fn_screen_geometry_get = _ecore_evas_haiku_screen_geometry_get,
    .fn_selection_claim = _ecore_evas_haiku_selection_claim,
    .fn_selection_has_owner = _ecore_evas_haiku_selection_has_owner,

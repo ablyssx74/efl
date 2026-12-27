@@ -11,7 +11,7 @@ LICENSE="BSD (2-clause)
 	GNU LGPL v2.1
 	GNU GPL v2
 	Zlib"
-REVISION="12"
+REVISION="13"
 SOURCE_URI="git+https://github.com/ablyssx74/efl.git#4a98f98018624f8ac23ca3fb78182d663bf5417d"
 SOURCE_DIR="efl"
 

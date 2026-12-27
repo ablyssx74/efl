@@ -105,6 +105,15 @@ void haiku_window_screen_size_get(Haiku_Window *win, int *w, int *h);
  * window and redraws it. */
 void haiku_window_present(Haiku_Window *win, const void *pixels, int w, int h, int pitch);
 
+/* Whether the desktop can show what is behind a window: RenkuOS, or V\OS with
+ * the compositing app_server. */
+int haiku_window_composited(void);
+
+/* The frames of the window carry an alpha channel, premultiplied as evas
+ * renders it, and what is behind shows where they are not opaque. The tab and
+ * border stay. */
+void haiku_window_see_through_set(Haiku_Window *win, int on);
+
 /* clipboard, text only; haiku_clipboard_text_get() returns malloc()ed,
  * NUL terminated text, or NULL */
 void haiku_clipboard_text_set(const char *text, size_t len);
