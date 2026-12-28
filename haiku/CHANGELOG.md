@@ -15,6 +15,14 @@ never published.
   hang the system. The fault is in the driver, not in EFL. This is why OpenGL is
   off there by default.
 
+## Revision 14 (2026-12-27)
+
+Tag `haiku-1.28.99-14`, source `17b6ee20`.
+[Changes since revision 13](https://github.com/ablyssx74/efl/compare/haiku-1.28.99-13...haiku-1.28.99-14)
+
+* resizing a see-through window no longer crashes the program. `efl` is revision
+  13 with the Haiku window module replaced; `efl_devel` stays at revision 11.
+
 ## Revision 13 (2026-12-27)
 
 Tag `haiku-1.28.99-13`, source `8a67bbac`.
