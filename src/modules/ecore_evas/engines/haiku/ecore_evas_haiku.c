@@ -137,10 +137,12 @@ _ecore_evas_haiku_canvas_resize(Ecore_Evas *ee, int w, int h)
    ee->req.h = h;
    ee->w = w;
    ee->h = h;
-   if (!_ecore_evas_haiku_buffer_reset(ee, w, h)) return;
-
+   /* evas first: the buffer engine takes its size from the output, and clears
+    * that much of a see-through buffer as soon as it gets one */
    evas_output_size_set(ee->evas, w, h);
    evas_output_viewport_set(ee->evas, 0, 0, w, h);
+   if (!_ecore_evas_haiku_buffer_reset(ee, w, h)) return;
+
    evas_damage_rectangle_add(ee->evas, 0, 0, w, h);
    if (ee->func.fn_resize) ee->func.fn_resize(ee);
 }
