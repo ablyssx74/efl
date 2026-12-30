@@ -2,7 +2,7 @@
 # Builds efl-vitruvian_<version>_amd64.deb from what vitruvian/build.sh installed into DESTDIR.
 #   vitruvian/package.sh DESTDIR [OUTDIR]
 set -e
-ver=1.28.99-6
+ver=1.28.99-7
 P=usr/lib/efl-vitruvian
 out=${2:-.}
 root=$(mktemp -d); chmod 755 "$root"

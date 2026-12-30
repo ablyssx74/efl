@@ -87,13 +87,25 @@ _app_signature_get(char *signature)
      }
 }
 
+/* The system asks the program to quit at logout and shutdown. Its windows are
+ * asked to close and only the program's own loop can do that, so the answer
+ * waits for them: the default one would be "no" at once, and the logout would
+ * be aborted. */
+class HaikuApp : public BApplication
+{
+public:
+   HaikuApp(const char *signature) : BApplication(signature) {}
+
+   bool QuitRequested();
+};
+
 static int32
 _app_thread(void *)
 {
    char signature[B_MIME_TYPE_LENGTH];
 
    _app_signature_get(signature);
-   BApplication app(signature);
+   HaikuApp app(signature);
    release_sem(_app_ready);
    app.Run();
    return 0;
@@ -658,6 +670,43 @@ public:
 private:
    Haiku_Window *fWin;
 };
+
+/* Ask every window of the program to close. Returns how many there are. */
+static int
+_windows_ask(bool close)
+{
+   int count = 0;
+
+   for (int32 i = 0; i < be_app->CountWindows(); i++)
+     {
+        BWindow *window = be_app->WindowAt(i);
+
+        if (!window || !window->Lock()) continue;
+        if (dynamic_cast<HaikuWindow *>(window))
+          {
+             count++;
+             if (close) window->QuitRequested();
+          }
+        window->Unlock();
+     }
+   return count;
+}
+
+bool
+HaikuApp::QuitRequested()
+{
+   /* a window that closes must be able to lock the application */
+   Unlock();
+   int left = _windows_ask(true);
+   /* a program that keeps a window open (unsaved work, a question) refuses */
+   for (int i = 0; (left > 0) && (i < 60); i++)
+     {
+        snooze(50000);
+        left = _windows_ask(false);
+     }
+   Lock();
+   return left == 0;
+}
 
 /* ------------------------------------------------------------------ */
 /* the C interface                                                     */
